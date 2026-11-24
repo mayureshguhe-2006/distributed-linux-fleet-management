@@ -1,0 +1,46 @@
+services:
+  rundeck-db:
+    image: postgres:16
+    container_name: rundeck-db
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: rundeck
+      POSTGRES_USER: rundeck
+      POSTGRES_PASSWORD: ${RUNDECK_DB_PASSWORD}
+    volumes:
+      - rundeck_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rundeck -d rundeck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rundeck:
+    image: rundeck/rundeck:6.3.0
+    container_name: rundeck
+    restart: unless-stopped
+    mem_limit: 1400m
+    depends_on:
+      rundeck-db:
+        condition: service_healthy
+    environment:
+      JVM_MAX_RAM_PERCENTAGE: "60"
+      RUNDECK_GRAILS_URL: ${RUNDECK_URL}
+      RUNDECK_DATABASE_DRIVER: org.postgresql.Driver
+      RUNDECK_DATABASE_URL: jdbc:postgresql://rundeck-db/rundeck
+      RUNDECK_DATABASE_USERNAME: rundeck
+      RUNDECK_DATABASE_PASSWORD: ${RUNDECK_DB_PASSWORD}
+    ports:
+      - "4440:4440"
+    volumes:
+      - rundeck_data:/home/rundeck/server/data
+      - rundeck_var:/home/rundeck/var
+      - ./resources:/home/rundeck/resources
+      - ./realm.properties:/home/rundeck/server/config/realm.properties:ro
+      - ./operator.aclpolicy:/home/rundeck/etc/operator.aclpolicy:ro
+
+volumes:
+  rundeck_db_data:
+  rundeck_data:
+  rundeck_var:

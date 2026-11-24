@@ -1,0 +1,23 @@
+node-3:
+  nodename: node-3
+  hostname: 172.31.36.112
+  username: ubuntu
+  osFamily: unix
+  tags: fleet
+  ssh-key-storage-path: keys/Node3-key
+
+node-2:
+  nodename: node-2
+  hostname: 172.31.39.181
+  username: ubuntu
+  osFamily: unix
+  tags: fleet
+  ssh-key-storage-path: keys/Node3-key
+
+node-1:
+  nodename: node-1
+  hostname: 172.31.44.218
+  username: ubuntu
+  osFamily: unix
+  tags: fleet
+  ssh-key-storage-path: keys/Node3-key

@@ -1,0 +1,11 @@
+services:
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: blackbox
+    restart: unless-stopped
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks: [monitoring_network]
+networks:
+  monitoring_network:
+    external: true

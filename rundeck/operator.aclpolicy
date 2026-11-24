@@ -1,0 +1,39 @@
+description: Operator group can see the fleet project (application level)
+context:
+  application: 'rundeck'
+for:
+  project:
+    - match:
+        name: 'fleet'
+      allow: [read]
+by:
+  group: operator
+---
+description: Operator group can run saved jobs on fleet nodes, but not ad-hoc commands
+context:
+  project: 'fleet'
+for:
+  resource:
+    - equals:
+        kind: event
+      allow: [read]
+    - equals:
+        kind: node
+      allow: [read]
+  job:
+    - allow: [read,run]
+  node:
+    - allow: [read,run]
+by:
+  group: operator
+---
+description: Operator can use the fleet SSH key when running jobs (read only)
+context:
+  application: 'rundeck'
+for:
+  storage:
+    - match:
+        path: 'keys/Node3-key'
+      allow: [read]
+by:
+  group: operator

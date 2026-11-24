@@ -1,0 +1,25 @@
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'SENDER@gmail.com'
+  smtp_auth_username: 'SENDER@gmail.com'
+  smtp_auth_password_file: '/etc/alertmanager/smtp_password'
+  smtp_require_tls: true
+
+route:
+  receiver: email-ops
+  group_by: ['alertname', 'instance']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: email-ops
+    email_configs:
+      - to: 'RECEIVER@gmail.com'
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers: ['alertname = NodeDown']
+    target_matchers: ['alertname =~ "HighCpuUsage|LowMemory|LowDiskSpace"']
+    equal: ['instance']

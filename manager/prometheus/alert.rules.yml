@@ -1,0 +1,79 @@
+groups:
+
+  - name: node-health
+    rules:
+      - alert: NodeDown
+        expr: up{job="node_exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: ops
+        annotations:
+          summary: "Node {{ $labels.instance }} is DOWN"
+          description: "Prometheus cannot reach node_exporter on {{ $labels.instance }} for over 1 minute."
+
+      - alert: HighCpuUsage
+        expr: >
+          100 - (avg by(instance) (rate(node_cpu_seconds_total{job="node_exporter",mode="idle"}[2m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: ops
+        annotations:
+          summary: "High CPU on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | printf \"%.1f\" }}% (5 min sustained)."
+
+      - alert: LowMemory
+        expr: >
+          node_memory_MemAvailable_bytes{job="node_exporter"} / node_memory_MemTotal_bytes{job="node_exporter"} * 100 < 15
+        for: 5m
+        labels:
+          severity: warning
+          team: ops
+        annotations:
+          summary: "Low memory on {{ $labels.instance }}"
+          description: "Only {{ $value | printf \"%.1f\" }}% memory available."
+
+      - alert: LowDiskSpace
+        expr: >
+          node_filesystem_avail_bytes{job="node_exporter",mountpoint="/",fstype!="tmpfs"}
+          / node_filesystem_size_bytes{job="node_exporter",mountpoint="/",fstype!="tmpfs"} * 100 < 15
+        for: 5m
+        labels:
+          severity: warning
+          team: ops
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Only {{ $value | printf \"%.1f\" }}% free on /."
+
+  - name: website-availability
+    rules:
+      - alert: WebsiteDown
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: ops
+        annotations:
+          summary: "Website {{ $labels.site }} is DOWN"
+          description: "Blackbox probe to {{ $labels.instance }} has failed for over 1 minute."
+
+  - name: stack-self
+    rules:
+      - alert: LokiDown
+        expr: up{job="loki"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: ops
+        annotations:
+          summary: "Loki is not reachable by Prometheus"
+
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 5m
+        labels:
+          severity: critical
+          team: ops
+        annotations:
+          summary: "Prometheus config reload failed"

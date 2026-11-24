@@ -1,0 +1,77 @@
+# Prometheus configuration for the Fleet project.
+# Nodes are managed through Rundeck (SSH). Each node runs node_exporter and cAdvisor,
+# listed below with a node name label: node-<n>.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: 'fleet'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+      timeout: 10s
+
+rule_files:
+  - "alert.rules.yml"
+
+scrape_configs:
+
+  # --- Monitoring stack self-monitoring ---
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 30s
+
+  - job_name: 'alertmanager'
+    static_configs:
+      - targets: ['alertmanager:9093']
+    scrape_interval: 30s
+
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['grafana:3000']
+    scrape_interval: 30s
+
+  - job_name: 'loki'
+    static_configs:
+      - targets: ['loki:3100']
+    scrape_interval: 30s
+
+  # --- Fleet nodes ---
+  - job_name: 'node_exporter'
+    static_configs:
+      - targets: ['172.31.39.181:9100']
+        labels: {node: 'node-2', role: 'worker'}
+      - targets: ['172.31.36.112:9100']
+        labels: {node: 'node-3', role: 'worker'}
+    relabel_configs:
+      - source_labels: [node]
+        target_label: instance
+
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['172.31.39.181:8080']
+        labels: {node: 'node-2', role: 'worker'}
+      - targets: ['172.31.36.112:8080']
+        labels: {node: 'node-3', role: 'worker'}
+    relabel_configs:
+      - source_labels: [node]
+        target_label: instance
+
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['https://www.google.com']
+        labels: {site: 'google.com'}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
