@@ -25,4 +25,4 @@ Built for SETU 2026 (problem statement SWFW_5S_12).
 ## Problems I solved
 Port conflicts, YAML errors, container name clashes, memory limits on a small server, SSH key errors, Docker bind-mount behaviour.
 
-Full report: see `docs/`.
+Full report (PDF): docs/MAYURESH_GUHE_SWFW_5S_12.pdf.
